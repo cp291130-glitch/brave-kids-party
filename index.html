@@ -6943,7 +6943,7 @@ function startHost() {
   let leader = old?.leader || null, sel = GAMES[0].id, acts = [], state = 'lobby', cur = null, picked = null, botN = 0;
 
   const newCode = () => Array.from({ length: 4 }, () => pickOne('ABCDEFGHJKMNPQRSTUVWXY3456789'.split(''))).join('');
-  const link = () => { const u = new URL(location.href); u.hash = ''; const b = u.searchParams.get('broker'), rl = u.searchParams.get('relay'); u.search = ''; u.searchParams.set('room', code); u.searchParams.set('v', '3'); if (LOCAL) u.searchParams.set('local', '1'); if (b) u.searchParams.set('broker', b); if (rl) u.searchParams.set('relay', rl); return u.href; };
+  const link = () => { const u = new URL(location.href); u.hash = ''; const b = u.searchParams.get('broker'), rl = u.searchParams.get('relay'); u.search = ''; u.searchParams.set('room', code); u.searchParams.set('v', '4'); if (LOCAL) u.searchParams.set('local', '1'); if (b) u.searchParams.set('broker', b); if (rl) u.searchParams.set('relay', rl); return u.href; };
   const save = () => { for (const p of players) if (!p.bot) saved.set(p.pid, { pid: p.pid, name: p.name, ch: p.ch, score: p.score }); store.set('host', { code, leader, players: [...saved.values()] }); };
   const here = () => players.filter(p => p.on);
   const send = (p, m) => { if (m.v) p.last = m; if (p.conn) p.conn.send(m); };
@@ -7227,7 +7227,8 @@ function startPhone(code) {
     if (!me) frame(`<div class="mid"><h2>連線中⋯</h2><p class="txt">房號 ${esc(code)}</p></div>`);
     net = joinNet(code, { msg: onMsg, open() { up = true; fails = 0; lastHear = performance.now(); send({ t: 'hello', pid }); }, close(why) {
       up = false; if (bye) return; fails++; acts = [];
-      if (why === 'peer-unavailable' && fails > 3 || fails > 8) return frame(`<div class="mid"><h2>找不到房間 ${esc(code)}</h2><p class="txt">看一下大螢幕上的房號對不對，大螢幕的網頁也要開著。</p><button class="btn go" onclick="location.reload()">再試一次</button><button class="btn" onclick="location.href=location.pathname">重新輸入房號</button></div>`);
+      if (!me && fails >= 2 && why !== 'peer-unavailable') return frame(`<div class="mid"><h2>這個網路連不到大螢幕</h2><p class="txt">請把手機的 <b>Wi-Fi 關掉，改用 4G/5G</b>，再按「再試一次」。<br>也請確認大螢幕的網頁還開著，房號是 ${esc(code)}。</p><button class="btn go" onclick="location.reload()">再試一次</button></div>`);
+      if (why === 'peer-unavailable' && fails > 1 || fails > 8) return frame(`<div class="mid"><h2>找不到房間 ${esc(code)}</h2><p class="txt">看一下大螢幕上的房號對不對，大螢幕的網頁也要開著。</p><button class="btn go" onclick="location.reload()">再試一次</button><button class="btn" onclick="location.href=location.pathname">重新輸入房號</button></div>`);
       frame(`<div class="mid"><h2>重新連線中⋯</h2><p class="txt">${me ? '等一下就會自動回到遊戲' : '正在換一條線路試試看'}</p></div>`); setTimeout(connect, 1200);
     } });
   }
