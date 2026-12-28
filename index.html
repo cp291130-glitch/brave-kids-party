@@ -6939,7 +6939,7 @@ function startHost() {
   function choose(id) {
     if (state !== 'lobby') return; sel = id; const g = game(), need = g.min - here().length;
     Stage.tags.forEach(t => t.id && t.el.classList.toggle('on', t.id === sel));
-    const pc = $('#pc'); if (pc) pc.innerHTML = `<h2>${g.title}</h2><p>${g.who}${need > 0 ? `,還差 ${need} 個人` : ''}</p>`;
+    const pc = $('#pc'); if (pc) pc.innerHTML = `<h2>${g.title}</h2><p>${g.who}${need > 0 ? `，還差 ${need} 個人` : ''}</p>`;
     setActs([{ k: 'pick', label: `玩「${g.title}」`, style: 'go', off: need > 0, fn: () => intro() }, { k: 'final', label: '頒獎典禮', off: !here().some(p => p.score), fn: final }]);
     const L = players.find(p => p.pid === leader); if (L?.conn) L.conn.send({ sel });
   }
@@ -7171,7 +7171,7 @@ function startPhone(code) {
 (function main() {
   const room = (QS.get('room') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
   document.title = CONFIG.title; if (room) return startPhone(room);
-  const no3d = () => { ui.innerHTML = '<div class="sheet"><div class="card"><h2>這台電腦開不了 3D 畫面</h2><p class="rule">請換用新版的 Chrome 或 Edge,或換一台電腦當大螢幕。</p></div></div>'; };
+  const no3d = () => { ui.innerHTML = '<div class="sheet"><div class="card"><h2>這台電腦開不了 3D 畫面</h2><p class="rule">請換用新版的 Chrome 或 Edge，或換一台電腦當大螢幕。</p></div></div>'; };
   try { Stage.init(); } catch (e) { console.error(e); return no3d(); }
   if (store.get('host')) return startHost();
   const v = Stage.base({ sky: '#bfe7ee', ground: '#9ed8ae', box: [[-6, 0, -2], [6, 3.4, 2]], dir: [.1, .3, 1] }), as = [10, 5, 21, 7, 2, 14, 28].map((ch, i) => { const g = actor({ ch, color: charColor(ch) }, i === 3 ? 1.35 : 1.1); g.position.set((i - 3) * 1.75, 0, i % 2 ? -.9 : .5); v.scene.add(g); return g; });
